@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f4f6f8;
+            color: #1f2937;
+            padding: 1rem;
+        }
+        .card {
+            width: 100%;
+            max-width: 380px;
+            background: #ffffff;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+            text-align: center;
+        }
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        .field {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+        }
+        input {
+            width: 100%;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .back-link {
+            display: block;
+            width: 100%;
+            text-align: center;
+            text-decoration: none;
+            margin-top: 0.75rem;
+            padding: 0.65rem;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #374151;
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+        }
+        .back-link:hover {
+            background: #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Connexion</h1>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="field">
+                <label for="account_id">Identifiant de compte</label>
+                <input
+                    type="text"
+                    id="account_id"
+                    name="account_id"
+                    placeholder="Ex: ACC-050000"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="name">Nom</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Votre nom complet"
+                    required
+                >
+            </div>
+
+            <button type="submit">Se connecter</button>
+        </form>
+
+        <a class="back-link" href="{% url 'dashboard' %}">Retour au tableau de bord</a>
+    </div>
+</body>
+</html>

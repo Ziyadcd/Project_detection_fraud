@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transferts - {{ name|default:request.session.name|default:"Compte" }}</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: #f4f6f8;
+            color: #1f2937;
+            padding: 2rem 1rem;
+        }
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+        .topbar {
+            background: #ffffff;
+            padding: 1.25rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .account-name {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .account-id {
+            font-size: 0.9rem;
+            color: #4b5563;
+            margin-top: 0.25rem;
+        }
+        .account-id code {
+            background: #f3f4f6;
+            padding: 0.15rem 0.5rem;
+            border-radius: 5px;
+            color: #111827;
+            font-weight: 600;
+        }
+        .actions {
+            display: flex;
+            gap: 0.6rem;
+        }
+        .btn {
+            text-decoration: none;
+            padding: 0.55rem 0.95rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid #d1d5db;
+            background: #ffffff;
+            color: #1f2937;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .btn:hover {
+            background: #f9fafb;
+        }
+        .btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+        .btn-send {
+            background: #059669;
+            border-color: #059669;
+            color: #ffffff;
+            padding: 0.48rem 0.9rem;
+            font-size: 0.86rem;
+            white-space: nowrap;
+        }
+        .btn-send:hover {
+            background: #047857;
+        }
+        .alert {
+            padding: 0.9rem 1.1rem;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        }
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 1rem 1.35rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .card-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #0f172a;
+        }
+        .search-input {
+            width: 260px;
+            max-width: 100%;
+            padding: 0.48rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .search-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .table-wrap {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+        th, td {
+            padding: 0.85rem 1.1rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: middle;
+        }
+        th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .send-form {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .amount-input {
+            width: 125px;
+            padding: 0.46rem 0.65rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .amount-input:focus {
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+        }
+        .empty {
+            padding: 2.25rem 1rem;
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    {% with current_id=account_id|default:request.session.account_id %}
+    <div class="container">
+        <header class="topbar">
+            <div>
+                <div class="account-name">{{ name|default:request.session.name|default:"Compte inconnu" }}</div>
+                <div class="account-id">ID du compte : <code>{{ current_id|default:"-" }}</code></div>
+            </div>
+            <div class="actions">
+                <a class="btn btn-primary" href="{% url 'Login' %}">Changer de compte</a>
+            </div>
+        </header>
+
+        {% if messages %}
+            {% for msg in messages %}
+                <div class="alert alert-success">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <section class="card">
+            <div class="card-header">
+                <div class="card-title">Clients disponibles — Faire une transaction</div>
+                <input
+                    type="search"
+                    id="clientSearch"
+                    class="search-input"
+                    placeholder="Rechercher un client ou ID..."
+                    aria-label="Rechercher un client"
+                >
+            </div>
+
+            {% if All %}
+                <div class="table-wrap">
+                    <table id="clientsTable">
+                        <thead>
+                            <tr>
+                                <th>Nom complet</th>
+                                <th>ID du compte</th>
+                                <th>Transaction</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for client in All %}
+                                {% with cid=client.account_id|stringformat:"s" curr=current_id|stringformat:"s" %}
+                                    {% if cid != curr %}
+                                        <tr class="client-row">
+                                            <td class="client-name">{{ client.name}}</td>
+                                            <td class="client-id"><code>{{ client.account_id }}</code></td>
+                                            <td>
+                                                <form class="send-form" method="POST" action="{% url 'transaction_made' %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="to_account" value="{{ client.account_id }}">
+                                                    <input
+                                                        type="number"
+                                                        name="amount"
+                                                        class="amount-input"
+                                                        step="0.01"
+                                                        min="0.01"
+                                                        placeholder="Montant"
+                                                        required
+                                                    >
+                                                    <button type="submit" class="btn btn-send">Envoyer</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                {% endwith %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noSearchMatch" class="empty" style="display: none;">Aucun client ne correspond à votre recherche.</div>
+            {% else %}
+                <div class="empty">Aucun client disponible.</div>
+            {% endif %}
+        </section>
+    </div>
+    {% endwith %}
+
+    <script>
+        (function () {
+            const searchInput = document.getElementById("clientSearch");
+            const rows = Array.from(document.querySelectorAll("#clientsTable .client-row"));
+            const noMatch = document.getElementById("noSearchMatch");
+
+            if (!searchInput || rows.length === 0) return;
+
+            searchInput.addEventListener("input", function () {
+                const query = this.value.trim().toLowerCase();
+                let visibleCount = 0;
+
+                rows.forEach((row) => {
+                    const name = (row.querySelector(".client-name")?.textContent || "").toLowerCase();
+                    const id = (row.querySelector(".client-id")?.textContent || "").toLowerCase();
+                    const match = !query || name.includes(query) || id.includes(query);
+                    row.style.display = match ? "" : "none";
+                    if (match) visibleCount += 1;
+                });
+
+                if (noMatch) {
+                    noMatch.style.display = visibleCount === 0 ? "block" : "none";
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

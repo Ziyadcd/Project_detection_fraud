@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fraud Scan Dashboard</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+</head>
+
+<body class="bg-light py-4">
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+
+        <h1 class="h3 m-0">Fraud Scan Dashboard</h1>
+
+        <div class="d-flex gap-2 flex-wrap">
+
+            <a href="{% url 'add_client' %}" class="btn btn-success">
+                + Add Client
+            </a>
+
+            <a href="{% url 'evaluation' %}" class="btn btn-outline-primary">
+                Evaluate
+            </a>
+
+            <a href="{% url 'Login' %}" class="btn btn-outline-primary">
+                Login
+            </a>
+
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">
+                    Re-scan
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- STATISTICS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-md">
+            <div class="card p-3 h-100">
+                Total:
+                <strong class="fs-4">{{ counts.TOTAL }}</strong>
+            </div>
+        </div>
+
+        <div class="col-6 col-md">
+            <div class="card p-3 border-danger h-100">
+                CRITIQUE:
+                <strong class="fs-4">{{ counts.CRITIQUE }}</strong>
+            </div>
+        </div>
+
+        <div class="col-6 col-md">
+            <div class="card p-3 border-warning h-100">
+                MOYEN:
+                <strong class="fs-4">{{ counts.MOYEN }}</strong>
+            </div>
+        </div>
+
+        <div class="col-6 col-md">
+            <div class="card p-3 border-success h-100">
+                NORMAL:
+                <strong class="fs-4">{{ counts.NORMAL }}</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FILTERS -->
+    <div class="mb-3 d-flex gap-2 flex-wrap">
+
+        <a href="?" class="btn btn-sm btn-outline-secondary">
+            All
+        </a>
+
+        <a href="?severity=CRITIQUE" class="btn btn-sm btn-outline-danger">
+            CRITIQUE
+        </a>
+
+        <a href="?severity=MOYEN" class="btn btn-sm btn-outline-warning">
+            MOYEN
+        </a>
+
+        <a href="?severity=NORMAL" class="btn btn-sm btn-outline-success">
+            NORMAL
+        </a>
+
+    </div>
+
+    <!-- ACCOUNTS TABLE -->
+    <div class="card">
+
+        <div class="table-responsive">
+
+            <table class="table table-striped table-hover m-0 align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Account</th>
+                        <th>Fraud</th>
+                        <th>Score (0–100)</th>
+                        <th>Severity</th>
+                        <th>Rules</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for a in alerts %}
+
+                    <tr>
+
+                        <!-- ACCOUNT -->
+                        <td>
+                            <strong>{{ a.account_id }}</strong>
+                        </td>
+
+                        <!-- FRAUD -->
+                        <td>
+                            {% if a.is_fraud %}
+                                <span class="badge bg-danger">Yes</span>
+                            {% else %}
+                                <span class="badge bg-secondary">No</span>
+                            {% endif %}
+
+                            {% if a.is_dormant %}
+                                <span class="badge bg-info text-dark">
+                                    Dormant
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- SCORE -->
+                        <td>
+                            {% with score=a.score_risque|default:0 %}
+
+                                {% if a.severity == "CRITIQUE" %}
+                                    <span class="badge bg-danger fs-6">
+                                        {{ score }} / 100
+                                    </span>
+
+                                {% elif a.severity == "MOYEN" %}
+                                    <span class="badge text-dark fs-6"
+                                          style="background-color: #fd7e14;">
+                                        {{ score }} / 100
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge bg-success fs-6">
+                                        {{ score }} / 100
+                                    </span>
+                                {% endif %}
+
+                            {% endwith %}
+                        </td>
+
+                        <!-- SEVERITY -->
+                        <td>{{ a.severity }}</td>
+
+                        <!-- RULES -->
+                        <td>{{ a.rules_display }}</td>
+
+                        <!-- ACTIONS -->
+                        <td class="text-end">
+
+                            <div class="d-flex justify-content-end gap-1">
+
+                                <a href="{% url 'detail_acc' a.account_id %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Detail
+                                </a>
+
+                                <a href="{% url 'update_client' a.account_id %}"
+                                   class="btn btn-sm btn-outline-warning">
+                                    Edit
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'delete_client' a.account_id %}"
+                                      onsubmit="return confirm('Are you sure you want to delete this client and its history?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            No alerts found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
